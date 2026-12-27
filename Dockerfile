@@ -14,8 +14,10 @@ RUN pip install --upgrade pip \
     && pip install -r /app/requirements.txt
 
 # Install Playwright Chromium browser and required OS libraries
-RUN playwright install --with-deps chromium \
-    && chmod -R a+rx /ms-playwright
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
+    && playwright install --with-deps chromium \
+    && chmod -R a+rx /ms-playwright \
+    && rm -rf /var/lib/apt/lists/*
 
 # Create non-root user and copy application source
 RUN groupadd --system appgroup \
