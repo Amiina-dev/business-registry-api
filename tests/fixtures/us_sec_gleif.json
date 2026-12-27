@@ -1,0 +1,53 @@
+[
+  {
+    "legal_name": "Apple Inc.",
+    "cik": "0000320193",
+    "lei": "HWUPKR0MPOU8FGXBT394",
+    "ein": "94-2404110",
+    "ticker": "AAPL",
+    "entity_type": "PUBLIC_CORPORATION",
+    "sic_codes": ["3571"],
+    "state_of_incorporation": "CA",
+    "registration_date": "1977-01-03",
+    "registered_address": "One Apple Park Way, Cupertino, CA 95014, US",
+    "raw_status": "ACTIVE",
+    "filings_last_updated": "2026-10-30",
+    "sec_url": "https://www.sec.gov/edgar/browse/?CIK=0000320193",
+    "gleif_url": "https://search.gleif.org/#/record/HWUPKR0MPOU8FGXBT394",
+    "notes": ["SEC EDGAR periodic filings observed (10-K/10-Q)", "GLEIF LEI registration ISSUED"]
+  },
+  {
+    "legal_name": "Microsoft Corporation",
+    "cik": "0000789019",
+    "lei": "INR2EJN1ERAN0W5ZP974",
+    "ein": "91-1144442",
+    "ticker": "MSFT",
+    "entity_type": "PUBLIC_CORPORATION",
+    "sic_codes": ["7372"],
+    "state_of_incorporation": "WA",
+    "registration_date": "1981-06-25",
+    "registered_address": "One Microsoft Way, Redmond, WA 98052-6399, US",
+    "raw_status": "ACTIVE",
+    "filings_last_updated": "2026-07-30",
+    "sec_url": "https://www.sec.gov/edgar/browse/?CIK=0000789019",
+    "gleif_url": "https://search.gleif.org/#/record/INR2EJN1ERAN0W5ZP974",
+    "notes": ["SEC EDGAR periodic filings observed (10-K/10-Q)", "GLEIF LEI registration ISSUED"]
+  },
+  {
+    "legal_name": "Stripe, Inc.",
+    "cik": null,
+    "lei": "5493007W9Q877X3V0U41",
+    "ein": null,
+    "ticker": null,
+    "entity_type": "PRIVATE_CORPORATION",
+    "sic_codes": [],
+    "state_of_incorporation": "DE",
+    "registration_date": "2009-09-09",
+    "registered_address": "354 Oyster Point Blvd, South San Francisco, CA 94080, US",
+    "raw_status": "ISSUED",
+    "filings_last_updated": "2026-08-15",
+    "sec_url": null,
+    "gleif_url": "https://search.gleif.org/#/record/5493007W9Q877X3V0U41",
+    "notes": ["Resolved via GLEIF LEI database (no federal SEC EDGAR issuer profile)"]
+  }
+]

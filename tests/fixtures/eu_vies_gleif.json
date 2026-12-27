@@ -1,0 +1,93 @@
+[
+  {
+    "country_code": "DE",
+    "vat_number": "DE811128135",
+    "valid_vat": true,
+    "legal_name": "SAP SE",
+    "registration_number": "HRB 719915",
+    "lei": "529900D6BF99LW9R2E68",
+    "entity_type": "SOCIETAS_EUROPAEA",
+    "registration_date": "1972-04-01",
+    "registered_address": "Dietmar-Hopp-Allee 16, 69190 Walldorf, Germany",
+    "state_or_province": "Baden-Wuerttemberg",
+    "request_date": "2026-12-27"
+  },
+  {
+    "country_code": "FR",
+    "vat_number": "FR40303265045",
+    "valid_vat": true,
+    "legal_name": "LVMH MOET HENNESSY LOUIS VUITTON",
+    "registration_number": "775 670 417",
+    "lei": "IOG4E947OATN0KJYSD45",
+    "entity_type": "SOCIETAS_EUROPAEA",
+    "registration_date": "1923-07-01",
+    "registered_address": "22 Avenue Montaigne, 75008 Paris, France",
+    "state_or_province": "Ile-de-France",
+    "request_date": "2026-12-27"
+  },
+  {
+    "country_code": "NL",
+    "vat_number": "NL817154243B01",
+    "valid_vat": true,
+    "legal_name": "Adyen N.V.",
+    "registration_number": "34259528",
+    "lei": "72450076714122575051",
+    "entity_type": "NAAMLOZE_VENNOOTSCHAP",
+    "registration_date": "2006-11-16",
+    "registered_address": "Simon Carmiggeltstraat 6-50, 1011 DJ Amsterdam, Netherlands",
+    "state_or_province": "Noord-Holland",
+    "request_date": "2026-12-27"
+  },
+  {
+    "country_code": "IE",
+    "vat_number": "IE3206488LH",
+    "valid_vat": true,
+    "legal_name": "STRIPE TECHNOLOGY EUROPE, LIMITED",
+    "registration_number": "599050",
+    "lei": "549300H625M1F5A51S56",
+    "entity_type": "PRIVATE_COMPANY_LIMITED_BY_SHARES",
+    "registration_date": "2017-02-23",
+    "registered_address": "The One Building, 1 Grand Canal Street Lower, Dublin 2, Ireland",
+    "state_or_province": "Dublin",
+    "request_date": "2026-12-27"
+  },
+  {
+    "country_code": "ES",
+    "vat_number": "ESA39000013",
+    "valid_vat": true,
+    "legal_name": "BANCO SANTANDER, S.A.",
+    "registration_number": "A39000013",
+    "lei": "5493006QMFDDMYWIAM13",
+    "entity_type": "SOCIEDAD_ANONIMA",
+    "registration_date": "1857-05-15",
+    "registered_address": "Paseo de Pereda 9-12, 39004 Santander, Spain",
+    "state_or_province": "Cantabria",
+    "request_date": "2026-12-27"
+  },
+  {
+    "country_code": "IT",
+    "vat_number": "IT00811720580",
+    "valid_vat": true,
+    "legal_name": "ENEL S.P.A.",
+    "registration_number": "00811720580",
+    "lei": "WOCZWZHOKJMJEWJD9B78",
+    "entity_type": "SOCIETA_PER_AZIONI",
+    "registration_date": "1962-12-06",
+    "registered_address": "Viale Regina Margherita 137, 00198 Roma, Italy",
+    "state_or_province": "Lazio",
+    "request_date": "2026-12-27"
+  },
+  {
+    "country_code": "DE",
+    "vat_number": "DE000000000",
+    "valid_vat": false,
+    "legal_name": "UNREGISTERED VAT ENTITY (DE000000000)",
+    "registration_number": null,
+    "lei": null,
+    "entity_type": null,
+    "registration_date": null,
+    "registered_address": null,
+    "state_or_province": null,
+    "request_date": "2026-12-27"
+  }
+]

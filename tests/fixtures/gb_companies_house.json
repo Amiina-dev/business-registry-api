@@ -1,0 +1,115 @@
+[
+  {
+    "company_number": "00048839",
+    "company_name": "BARCLAYS PLC",
+    "company_status": "active",
+    "type": "plc",
+    "date_of_creation": "1896-07-20",
+    "sic_codes": ["64205"],
+    "registered_office_address": {
+      "address_line_1": "1 Churchill Place",
+      "locality": "London",
+      "postal_code": "E14 5HP",
+      "country": "United Kingdom"
+    },
+    "accounts": {
+      "overdue": false,
+      "last_accounts": {
+        "made_up_to": "2025-12-31"
+      }
+    },
+    "confirmation_statement": {
+      "overdue": false,
+      "last_made_up_to": "2026-07-20"
+    },
+    "officers": [
+      {
+        "name": "VENKATAKRISHNAN, Coimbatore Sundararajan",
+        "officer_role": "director",
+        "resigned_on": null
+      },
+      {
+        "name": "CROSS, Anna",
+        "officer_role": "director",
+        "resigned_on": null
+      },
+      {
+        "name": "FORMER, Officer",
+        "officer_role": "director",
+        "resigned_on": "2021-10-31"
+      }
+    ],
+    "pscs": [
+      {
+        "name": "No individual PSCs notified (DTR5 listed issuer exemption)",
+        "natures_of_control": ["exempt-listed-issuer"],
+        "ceased_on": null
+      }
+    ]
+  },
+  {
+    "company_number": "09446231",
+    "company_name": "MONZO BANK LIMITED",
+    "company_status": "active",
+    "type": "ltd",
+    "date_of_creation": "2015-02-18",
+    "sic_codes": ["64191"],
+    "registered_office_address": {
+      "address_line_1": "Broadwalk House",
+      "address_line_2": "5 Appold Street",
+      "locality": "London",
+      "postal_code": "EC2A 2AG",
+      "country": "England"
+    },
+    "accounts": {
+      "overdue": false,
+      "last_accounts": {
+        "made_up_to": "2026-03-31"
+      }
+    },
+    "confirmation_statement": {
+      "overdue": false,
+      "last_made_up_to": "2026-02-18"
+    },
+    "officers": [
+      {
+        "name": "ANIL, TS",
+        "officer_role": "director",
+        "resigned_on": null
+      }
+    ],
+    "pscs": [
+      {
+        "name": "Monzo Bank Holding Group Limited",
+        "natures_of_control": ["ownership-of-shares-75-to-100-percent"],
+        "ceased_on": null
+      }
+    ]
+  },
+  {
+    "company_number": "08123456",
+    "company_name": "THAMES LEGACY TRADING LTD",
+    "company_status": "dissolved",
+    "type": "ltd",
+    "date_of_creation": "2012-06-28",
+    "sic_codes": ["46900"],
+    "registered_office_address": {
+      "address_line_1": "10 Victoria Street",
+      "locality": "London",
+      "postal_code": "SW1H 0NB",
+      "country": "United Kingdom"
+    },
+    "accounts": {
+      "overdue": true,
+      "last_accounts": {
+        "made_up_to": "2020-06-30"
+      }
+    },
+    "confirmation_statement": {
+      "overdue": true,
+      "last_made_up_to": "2020-06-28"
+    },
+    "officers": [],
+    "pscs": []
+  }
+]

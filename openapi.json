@@ -1,0 +1,1292 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Regional Business Registry & Compliance Lookup API",
+    "description": "Unified RapidAPI-ready microservice for querying public regional business registries (GB, US, EU, NG) and normalizing company registration and compliance signals into strict JSON with honest coverage_level disclosures.",
+    "version": "1.1.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Health check",
+        "description": "Liveness and readiness probe. Bypasses RapidAPI proxy secret verification and rate limiting.",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/regions": {
+      "get": {
+        "tags": [
+          "Registry & Compliance Lookup"
+        ],
+        "summary": "List enabled regions",
+        "description": "Return all allowlisted and registered regional registry adapters with honest coverage_level metadata.",
+        "operationId": "list_regions_v1_regions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegionsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (missing X-RapidAPI-Proxy-Secret header).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "MISSING_PROXY_SECRET",
+                  "message": "Missing required X-RapidAPI-Proxy-Secret header.",
+                  "request_id": "req_1a2b3c4d5e6f"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (invalid X-RapidAPI-Proxy-Secret header).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "INVALID_PROXY_SECRET",
+                  "message": "Invalid X-RapidAPI-Proxy-Secret header.",
+                  "request_id": "req_1a2b3c4d5e6f"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests (per-user rate limit exceeded).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "RATE_LIMIT_EXCEEDED",
+                  "message": "Rate limit of 60 requests per minute exceeded. Retry after 42 seconds.",
+                  "request_id": "req_1a2b3c4d5e6f"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v1/lookup/company": {
+      "post": {
+        "tags": [
+          "Registry & Compliance Lookup"
+        ],
+        "summary": "Lookup company registration and compliance status",
+        "description": "Query an allowlisted regional business registry (GB, US, EU, NG) by company name, registration number, tax/VAT identifier, or LEI and return strictly normalized JSON with explicit coverage_level metadata.",
+        "operationId": "lookup_company_v1_lookup_company_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupRequest"
+              },
+              "examples": {
+                "gb_company_number": {
+                  "summary": "GB \u2014 UK Companies House by company number (with officers/PSCs)",
+                  "value": {
+                    "region": "GB",
+                    "registration_number": "00048839",
+                    "include_officers": true
+                  }
+                },
+                "us_sec_gleif_name": {
+                  "summary": "US \u2014 SEC EDGAR + GLEIF by company name",
+                  "value": {
+                    "region": "US",
+                    "company_name": "Apple Inc."
+                  }
+                },
+                "eu_vies_vat": {
+                  "summary": "EU \u2014 VIES VAT validation + GLEIF enrichment",
+                  "value": {
+                    "region": "EU",
+                    "tax_id": "DE811128135"
+                  }
+                },
+                "ng_cac_rc": {
+                  "summary": "NG \u2014 Nigeria CAC by RC number",
+                  "value": {
+                    "region": "NG",
+                    "registration_number": "RC-1334432"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (e.g., unsupported region, invalid VAT format, or validation failure).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "UNSUPPORTED_REGION",
+                  "message": "Region 'XX' is not enabled or supported by this API.",
+                  "request_id": "req_1a2b3c4d5e6f",
+                  "details": {
+                    "requested_region": "XX",
+                    "allowed_regions": [
+                      "NG",
+                      "GB",
+                      "US",
+                      "EU"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized (missing X-RapidAPI-Proxy-Secret header).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "MISSING_PROXY_SECRET",
+                  "message": "Missing required X-RapidAPI-Proxy-Secret header.",
+                  "request_id": "req_1a2b3c4d5e6f"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (invalid X-RapidAPI-Proxy-Secret header).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "INVALID_PROXY_SECRET",
+                  "message": "Invalid X-RapidAPI-Proxy-Secret header.",
+                  "request_id": "req_1a2b3c4d5e6f"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests (per-user rate limit exceeded).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "RATE_LIMIT_EXCEEDED",
+                  "message": "Rate limit of 60 requests per minute exceeded. Retry after 42 seconds.",
+                  "request_id": "req_1a2b3c4d5e6f"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway (upstream regional registry unavailable or returned unparseable data).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "UPSTREAM_UNAVAILABLE",
+                  "message": "Failed to connect to upstream registry 'Companies House (UK)'.",
+                  "request_id": "req_1a2b3c4d5e6f",
+                  "details": {
+                    "region": "GB",
+                    "operation": "gb_company_profile"
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout (upstream regional registry exceeded REQUEST_TIMEOUT_SECONDS).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "UPSTREAM_TIMEOUT",
+                  "message": "Upstream registry 'EU VIES & GLEIF' timed out after 15.0s.",
+                  "request_id": "req_1a2b3c4d5e6f",
+                  "details": {
+                    "region": "EU",
+                    "operation": "eu_vies_check_vat"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CompanyRecord": {
+        "properties": {
+          "legal_name": {
+            "type": "string",
+            "title": "Legal Name",
+            "description": "Registered legal name of the entity."
+          },
+          "registration_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Number",
+            "description": "Primary official company or business registration number."
+          },
+          "jurisdiction_code": {
+            "type": "string",
+            "title": "Jurisdiction Code",
+            "description": "Specific jurisdiction code (e.g., GB, US-CA, US-DE, DE, NG).",
+            "default": ""
+          },
+          "identifiers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Identifiers",
+            "description": "Structured registry identifiers (e.g., company_number, cik, lei, vat_number, ein, ticker)."
+          },
+          "entity_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Type",
+            "description": "Normalized legal entity classification (e.g., PUBLIC_LIMITED_COMPANY, PRIVATE_COMPANY_LIMITED_BY_SHARES)."
+          },
+          "sic_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sic Codes",
+            "description": "Standard Industrial Classification (SIC) codes reported by the registry."
+          },
+          "registration_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Date",
+            "description": "Date of incorporation/registration in ISO-8601 format (YYYY-MM-DD) when available."
+          },
+          "registered_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registered Address",
+            "description": "Registered office address on record."
+          },
+          "state_or_province": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Or Province",
+            "description": "State, province, or administrative division."
+          },
+          "country_code": {
+            "type": "string",
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Country Code",
+            "description": "ISO-3166 alpha-2 country code."
+          },
+          "officers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Officers",
+            "description": "Publicly listed directors, secretaries, trustees, or proprietors."
+          },
+          "pscs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pscs",
+            "description": "Persons with Significant Control (PSCs) or beneficial owners when available."
+          },
+          "raw_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Status",
+            "description": "Original un-normalized status label from the upstream registry."
+          },
+          "source_registry": {
+            "type": "string",
+            "title": "Source Registry",
+            "description": "Name of the official upstream registry portal or API."
+          },
+          "source_urls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Urls",
+            "description": "Official public reference URLs for the underlying entity record."
+          },
+          "compliance": {
+            "$ref": "#/components/schemas/ComplianceStatus",
+            "description": "Normalized compliance and standing information."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "legal_name",
+          "country_code",
+          "source_registry",
+          "compliance"
+        ],
+        "title": "CompanyRecord",
+        "description": "Normalized business entity record returned from a regional registry."
+      },
+      "ComplianceStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "SUSPENDED",
+              "DISSOLVED",
+              "PENDING",
+              "UNKNOWN"
+            ],
+            "title": "Status",
+            "description": "Normalized registry standing.",
+            "examples": [
+              "ACTIVE"
+            ]
+          },
+          "tax_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Id",
+            "description": "Tax or VAT identification number associated with the entity, if available.",
+            "examples": [
+              "DE811128135"
+            ]
+          },
+          "tax_clearance_valid": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Clearance Valid",
+            "description": "Whether tax or VAT registration appears valid based on official registry signals.",
+            "examples": [
+              true
+            ]
+          },
+          "annual_returns_up_to_date": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Returns Up To Date",
+            "description": "Whether mandatory annual filings or confirmation statements are up to date.",
+            "examples": [
+              true
+            ]
+          },
+          "filings_last_updated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filings Last Updated",
+            "description": "ISO-8601 date of the latest observed compliance filing.",
+            "examples": [
+              "2026-06-15"
+            ]
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes",
+            "description": "Additional normalized compliance notes or flags."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ComplianceStatus",
+        "description": "Normalized regulatory and tax compliance signals."
+      },
+      "CoverageLevel": {
+        "type": "string",
+        "enum": [
+          "full_registry",
+          "public_filings_only",
+          "vat_and_entity_check",
+          "registry_adapter_beta"
+        ],
+        "title": "CoverageLevel",
+        "description": "Honest disclosure of data coverage exposed by each regional registry adapter."
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "description": "Stable machine-readable error code."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Human-readable description of the error."
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id",
+            "description": "Correlation ID for troubleshooting."
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details",
+            "description": "Optional structured error details."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "title": "ErrorResponse",
+        "description": "Consistent error envelope returned across all 4xx/5xx responses.",
+        "example": {
+          "details": {
+            "allowed_regions": [
+              "NG",
+              "GB",
+              "US",
+              "EU"
+            ]
+          },
+          "error": "UNSUPPORTED_REGION",
+          "message": "Region 'XX' is not enabled or supported by this API.",
+          "request_id": "req_9f2c8d1a4b6e"
+        }
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment"
+          },
+          "redis": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "unavailable",
+              "disabled"
+            ],
+            "title": "Redis"
+          },
+          "browser": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "mock",
+              "unavailable"
+            ],
+            "title": "Browser"
+          },
+          "mock_mode": {
+            "type": "boolean",
+            "title": "Mock Mode"
+          },
+          "allowed_regions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Regions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "environment",
+          "redis",
+          "browser",
+          "mock_mode",
+          "allowed_regions"
+        ],
+        "title": "HealthResponse",
+        "description": "Service liveness and dependency health payload.",
+        "example": {
+          "allowed_regions": [
+            "NG",
+            "GB",
+            "US",
+            "EU"
+          ],
+          "browser": "ready",
+          "environment": "production",
+          "mock_mode": false,
+          "redis": "connected",
+          "status": "ok"
+        }
+      },
+      "LookupRequest": {
+        "properties": {
+          "region": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 2,
+            "title": "Region",
+            "description": "Region code (e.g., GB, US, EU, NG). Must be enabled in ALLOWED_REGIONS.",
+            "examples": [
+              "GB",
+              "US",
+              "EU",
+              "NG"
+            ]
+          },
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name",
+            "description": "Company or legal entity name to search in the regional registry.",
+            "examples": [
+              "Barclays PLC",
+              "Apple Inc.",
+              "Paystack Payments Limited"
+            ]
+          },
+          "registration_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Number",
+            "description": "Official registry number (e.g., UK company number 00048839, US CIK 0000320193, NG RC-1334432).",
+            "examples": [
+              "00048839",
+              "0000320193",
+              "RC-1334432"
+            ]
+          },
+          "tax_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Id",
+            "description": "Regional tax/VAT identifier (e.g., EU VAT DE811128135, Nigerian TIN, US EIN).",
+            "examples": [
+              "DE811128135",
+              "TIN-20161334432-0001"
+            ]
+          },
+          "lei": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lei",
+            "description": "20-character Legal Entity Identifier (ISO 17442) for GLEIF entity resolution.",
+            "examples": [
+              "HWUPKR0MPOU8FGXBT394"
+            ]
+          },
+          "include_officers": {
+            "type": "boolean",
+            "title": "Include Officers",
+            "description": "When true and supported by the regional adapter (e.g., GB Companies House), fetch officers and PSC summaries.",
+            "default": false,
+            "examples": [
+              false,
+              true
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "region"
+        ],
+        "title": "LookupRequest",
+        "description": "Unified request payload for regional business registry and compliance lookups.",
+        "examples": [
+          {
+            "include_officers": true,
+            "region": "GB",
+            "registration_number": "00048839"
+          },
+          {
+            "company_name": "Apple Inc.",
+            "region": "US"
+          },
+          {
+            "region": "EU",
+            "tax_id": "DE811128135"
+          },
+          {
+            "region": "NG",
+            "registration_number": "RC-1334432"
+          }
+        ]
+      },
+      "LookupResponse": {
+        "properties": {
+          "source_region": {
+            "type": "string",
+            "title": "Source Region",
+            "description": "Region code queried (e.g., GB, US, EU, NG)."
+          },
+          "jurisdiction_code": {
+            "type": "string",
+            "title": "Jurisdiction Code",
+            "description": "Specific jurisdiction resolved for the lookup (e.g., GB, US-CA, DE, NG)."
+          },
+          "coverage_level": {
+            "$ref": "#/components/schemas/CoverageLevel",
+            "description": "Honest coverage level of the backing official registry/data source."
+          },
+          "adapter_version": {
+            "type": "string",
+            "title": "Adapter Version",
+            "description": "Semantic version of the regional adapter that produced this response."
+          },
+          "query_type": {
+            "type": "string",
+            "enum": [
+              "company_name",
+              "registration_number",
+              "tax_id",
+              "lei"
+            ],
+            "title": "Query Type",
+            "description": "Identifier type used for the lookup."
+          },
+          "query": {
+            "type": "string",
+            "title": "Query",
+            "description": "Sanitized query value executed against the registry."
+          },
+          "cached": {
+            "type": "boolean",
+            "title": "Cached",
+            "description": "True when served from Redis cache; false for live/fresh fetch."
+          },
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fetched At",
+            "description": "UTC timestamp when the underlying data was fetched."
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "description": "Match confidence score in [0.0, 1.0]."
+          },
+          "total_results": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Results",
+            "description": "Number of normalized records returned."
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "Scope limitations, partial-enrichment notices, or compliance caveats."
+          },
+          "source_urls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Urls",
+            "description": "Official upstream reference URLs consulted for this response."
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "description": "Informational and non-statutory use notice.",
+            "default": "Informational use only. Data is aggregated from public business registries, VAT validation services, and LEI directories on an as-is basis without warranty of completeness or timeliness. This API does not provide legal advice, statutory certificates of good standing, regulated KYB/AML/KYC verification, or credit bureau reporting."
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyRecord"
+            },
+            "type": "array",
+            "title": "Results",
+            "description": "Matched company records."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_region",
+          "jurisdiction_code",
+          "coverage_level",
+          "adapter_version",
+          "query_type",
+          "query",
+          "cached",
+          "fetched_at",
+          "confidence",
+          "total_results"
+        ],
+        "title": "LookupResponse",
+        "description": "Standardized response envelope for multi-region business registry lookups.",
+        "examples": [
+          {
+            "adapter_version": "1.0.0",
+            "cached": false,
+            "confidence": 0.99,
+            "coverage_level": "full_registry",
+            "fetched_at": "2026-12-27T19:00:00Z",
+            "jurisdiction_code": "GB",
+            "query": "00048839",
+            "query_type": "registration_number",
+            "results": [
+              {
+                "compliance": {
+                  "annual_returns_up_to_date": true,
+                  "filings_last_updated": "2026-07-20",
+                  "notes": [
+                    "Accounts and confirmation statement up to date"
+                  ],
+                  "status": "ACTIVE"
+                },
+                "country_code": "GB",
+                "entity_type": "PLC",
+                "identifiers": {
+                  "company_number": "00048839"
+                },
+                "jurisdiction_code": "GB",
+                "legal_name": "BARCLAYS PLC",
+                "officers": [
+                  "C.S. Venkatakrishnan (director)",
+                  "Anna Cross (director)"
+                ],
+                "pscs": [
+                  "No individual PSCs notified (exempt listed issuer)"
+                ],
+                "raw_status": "active",
+                "registered_address": "1 Churchill Place, London, E14 5HP, United Kingdom",
+                "registration_date": "1896-07-20",
+                "registration_number": "00048839",
+                "sic_codes": [
+                  "64205"
+                ],
+                "source_registry": "Companies House (UK)",
+                "source_urls": [
+                  "https://find-and-update.company-information.service.gov.uk/company/00048839"
+                ],
+                "state_or_province": "London"
+              }
+            ],
+            "source_region": "GB",
+            "source_urls": [
+              "https://find-and-update.company-information.service.gov.uk/company/00048839"
+            ],
+            "total_results": 1,
+            "warnings": []
+          },
+          {
+            "adapter_version": "1.0.0",
+            "cached": false,
+            "confidence": 0.96,
+            "coverage_level": "public_filings_only",
+            "fetched_at": "2026-12-27T19:00:00Z",
+            "jurisdiction_code": "US-CA",
+            "query": "Apple Inc.",
+            "query_type": "company_name",
+            "results": [
+              {
+                "compliance": {
+                  "annual_returns_up_to_date": true,
+                  "filings_last_updated": "2026-10-30",
+                  "notes": [
+                    "SEC EDGAR periodic filings observed (10-K/10-Q)"
+                  ],
+                  "status": "ACTIVE",
+                  "tax_id": "94-2404110"
+                },
+                "country_code": "US",
+                "entity_type": "PUBLIC_CORPORATION",
+                "identifiers": {
+                  "cik": "0000320193",
+                  "ein": "94-2404110",
+                  "lei": "HWUPKR0MPOU8FGXBT394",
+                  "ticker": "AAPL"
+                },
+                "jurisdiction_code": "US-CA",
+                "legal_name": "Apple Inc.",
+                "officers": [],
+                "pscs": [],
+                "raw_status": "ACTIVE",
+                "registered_address": "One Apple Park Way, Cupertino, CA 95014, US",
+                "registration_date": "1977-01-03",
+                "registration_number": "0000320193",
+                "sic_codes": [
+                  "3571"
+                ],
+                "source_registry": "SEC EDGAR & GLEIF",
+                "source_urls": [
+                  "https://www.sec.gov/edgar/browse/?CIK=0000320193",
+                  "https://search.gleif.org/#/record/HWUPKR0MPOU8FGXBT394"
+                ],
+                "state_or_province": "CA"
+              }
+            ],
+            "source_region": "US",
+            "source_urls": [
+              "https://www.sec.gov/edgar/browse/?CIK=0000320193",
+              "https://search.gleif.org/#/record/HWUPKR0MPOU8FGXBT394"
+            ],
+            "total_results": 1,
+            "warnings": [
+              "Federal SEC EDGAR and GLEIF records cover public issuers and LEI-registered entities only; private state-level LLCs and corporations are not covered."
+            ]
+          },
+          {
+            "adapter_version": "1.0.0",
+            "cached": false,
+            "confidence": 0.98,
+            "coverage_level": "vat_and_entity_check",
+            "fetched_at": "2026-12-27T19:00:00Z",
+            "jurisdiction_code": "DE",
+            "query": "DE811128135",
+            "query_type": "tax_id",
+            "results": [
+              {
+                "compliance": {
+                  "filings_last_updated": "2026-12-27",
+                  "notes": [
+                    "EU VIES VAT number validated as active"
+                  ],
+                  "status": "ACTIVE",
+                  "tax_clearance_valid": true,
+                  "tax_id": "DE811128135"
+                },
+                "country_code": "DE",
+                "entity_type": "SOCIETAS_EUROPAEA",
+                "identifiers": {
+                  "lei": "529900D6BF99LW9R2E68",
+                  "vat_number": "DE811128135"
+                },
+                "jurisdiction_code": "DE",
+                "legal_name": "SAP SE",
+                "officers": [],
+                "pscs": [],
+                "raw_status": "VALID_VAT",
+                "registered_address": "Dietmar-Hopp-Allee 16, 69190 Walldorf, Germany",
+                "registration_date": "1972-04-01",
+                "registration_number": "HRB 719915",
+                "sic_codes": [],
+                "source_registry": "EU VIES & GLEIF",
+                "source_urls": [
+                  "https://ec.europa.eu/taxation_customs/vies/",
+                  "https://search.gleif.org/#/record/529900D6BF99LW9R2E68"
+                ],
+                "state_or_province": "Baden-Wuerttemberg"
+              }
+            ],
+            "source_region": "EU",
+            "source_urls": [
+              "https://ec.europa.eu/taxation_customs/vies/",
+              "https://search.gleif.org/#/record/529900D6BF99LW9R2E68"
+            ],
+            "total_results": 1,
+            "warnings": []
+          }
+        ]
+      },
+      "RegionInfo": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "2-letter region code.",
+            "examples": [
+              "GB"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Human-readable country or region name.",
+            "examples": [
+              "United Kingdom"
+            ]
+          },
+          "registry_name": {
+            "type": "string",
+            "title": "Registry Name",
+            "description": "Official registry authority or data source name.",
+            "examples": [
+              "Companies House (UK)"
+            ]
+          },
+          "coverage_level": {
+            "$ref": "#/components/schemas/CoverageLevel",
+            "description": "Coverage scope exposed by this regional adapter.",
+            "examples": [
+              "full_registry"
+            ]
+          },
+          "adapter_version": {
+            "type": "string",
+            "title": "Adapter Version",
+            "description": "Semantic version of the regional adapter.",
+            "examples": [
+              "1.0.0"
+            ]
+          },
+          "supported_lookup_types": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "company_name",
+                "registration_number",
+                "tax_id",
+                "lei"
+              ]
+            },
+            "type": "array",
+            "title": "Supported Lookup Types",
+            "description": "Lookup types supported by this regional adapter."
+          },
+          "mock_mode": {
+            "type": "boolean",
+            "title": "Mock Mode",
+            "description": "Whether this adapter is currently serving mock fixture data."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "registry_name",
+          "coverage_level",
+          "adapter_version",
+          "supported_lookup_types",
+          "mock_mode"
+        ],
+        "title": "RegionInfo",
+        "description": "Metadata describing an enabled regional registry adapter."
+      },
+      "RegionsResponse": {
+        "properties": {
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/RegionInfo"
+            },
+            "type": "array",
+            "title": "Regions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "regions"
+        ],
+        "title": "RegionsResponse",
+        "description": "List of enabled regions supported by this API instance.",
+        "example": {
+          "regions": [
+            {
+              "adapter_version": "1.0.0",
+              "code": "NG",
+              "coverage_level": "registry_adapter_beta",
+              "mock_mode": false,
+              "name": "Nigeria",
+              "registry_name": "Corporate Affairs Commission (CAC Nigeria)",
+              "supported_lookup_types": [
+                "company_name",
+                "registration_number",
+                "tax_id"
+              ]
+            },
+            {
+              "adapter_version": "1.0.0",
+              "code": "GB",
+              "coverage_level": "full_registry",
+              "mock_mode": false,
+              "name": "United Kingdom",
+              "registry_name": "Companies House (UK)",
+              "supported_lookup_types": [
+                "company_name",
+                "registration_number"
+              ]
+            },
+            {
+              "adapter_version": "1.0.0",
+              "code": "US",
+              "coverage_level": "public_filings_only",
+              "mock_mode": false,
+              "name": "United States",
+              "registry_name": "SEC EDGAR & GLEIF",
+              "supported_lookup_types": [
+                "company_name",
+                "registration_number",
+                "tax_id",
+                "lei"
+              ]
+            },
+            {
+              "adapter_version": "1.0.0",
+              "code": "EU",
+              "coverage_level": "vat_and_entity_check",
+              "mock_mode": false,
+              "name": "European Union",
+              "registry_name": "EU VIES & GLEIF",
+              "supported_lookup_types": [
+                "company_name",
+                "registration_number",
+                "tax_id",
+                "lei"
+              ]
+            }
+          ]
+        }
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "type": "apiKey",
+        "description": "RapidAPI proxy secret header used to verify requests originate from RapidAPI.",
+        "in": "header",
+        "name": "X-RapidAPI-Proxy-Secret"
+      }
+    }
+  }
+}
