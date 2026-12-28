@@ -28,6 +28,7 @@ class CoverageLevel(str, Enum):
     FULL_REGISTRY = "full_registry"
     PUBLIC_FILINGS_ONLY = "public_filings_only"
     VAT_AND_ENTITY_CHECK = "vat_and_entity_check"
+    OPEN_DATA_BASIC = "open_data_basic"
     REGISTRY_ADAPTER_BETA = "registry_adapter_beta"
 
 
@@ -55,6 +56,10 @@ class LookupRequest(BaseModel):
                     "region": "NG",
                     "registration_number": "RC-1334432",
                 },
+                {
+                    "region": "SG",
+                    "registration_number": "201201936C",
+                },
             ]
         },
     )
@@ -63,8 +68,8 @@ class LookupRequest(BaseModel):
         ...,
         min_length=2,
         max_length=10,
-        description="Region code (e.g., GB, US, EU, NG). Must be enabled in ALLOWED_REGIONS.",
-        examples=["GB", "US", "EU", "NG"],
+        description="Region code (e.g., GB, US, EU, NG, SG). Must be enabled in ALLOWED_REGIONS.",
+        examples=["GB", "US", "EU", "NG", "SG"],
     )
     company_name: str | None = Field(
         default=None,
@@ -94,6 +99,13 @@ class LookupRequest(BaseModel):
         default=False,
         description="When true and supported by the regional adapter (e.g., GB Companies House), fetch officers and PSC summaries.",
         examples=[False, True],
+    )
+    limit: int = Field(
+        default=10,
+        ge=1,
+        le=20,
+        description="Maximum number of results to return for keyword searches (clamped to 1 for exact identifier lookups and <= 20 for searches).",
+        examples=[10],
     )
 
     @field_validator("region", mode="before")
@@ -250,6 +262,10 @@ class CompanyRecord(BaseModel):
     raw_status: str | None = Field(
         default=None,
         description="Original un-normalized status label from the upstream registry.",
+    )
+    issuance_agency: str | None = Field(
+        default=None,
+        description="Issuing registration agency description (e.g., ACRA for Singapore UEN records).",
     )
     source_registry: str = Field(
         ...,
@@ -431,10 +447,10 @@ class LookupResponse(BaseModel):
         },
     )
 
-    source_region: str = Field(..., description="Region code queried (e.g., GB, US, EU, NG).")
+    source_region: str = Field(..., description="Region code queried (e.g., GB, US, EU, NG, SG).")
     jurisdiction_code: str = Field(
         ...,
-        description="Specific jurisdiction resolved for the lookup (e.g., GB, US-CA, DE, NG).",
+        description="Specific jurisdiction resolved for the lookup (e.g., GB, US-CA, DE, NG, SG).",
     )
     coverage_level: CoverageLevel = Field(
         ...,
@@ -543,6 +559,15 @@ class RegionsResponse(BaseModel):
                         "supported_lookup_types": ["company_name", "registration_number", "tax_id", "lei"],
                         "mock_mode": False,
                     },
+                    {
+                        "code": "SG",
+                        "name": "Singapore",
+                        "registry_name": "ACRA Open Data (data.gov.sg)",
+                        "coverage_level": "open_data_basic",
+                        "adapter_version": "1.0.0",
+                        "supported_lookup_types": ["company_name", "registration_number"],
+                        "mock_mode": False,
+                    },
                 ]
             }
         },
@@ -563,7 +588,7 @@ class HealthResponse(BaseModel):
                 "redis": "connected",
                 "browser": "ready",
                 "mock_mode": False,
-                "allowed_regions": ["NG", "GB", "US", "EU"],
+                "allowed_regions": ["NG", "GB", "US", "EU", "SG"],
             }
         },
     )
@@ -586,7 +611,7 @@ class ErrorResponse(BaseModel):
                 "error": "UNSUPPORTED_REGION",
                 "message": "Region 'XX' is not enabled or supported by this API.",
                 "request_id": "req_9f2c8d1a4b6e",
-                "details": {"allowed_regions": ["NG", "GB", "US", "EU"]},
+                "details": {"allowed_regions": ["NG", "GB", "US", "EU", "SG"]},
             }
         },
     )

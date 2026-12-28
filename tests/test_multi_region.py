@@ -431,13 +431,19 @@ async def test_openapi_schema_includes_multi_region_examples_and_coverage_enum()
     examples = schema["paths"]["/v1/lookup/company"]["post"]["requestBody"]["content"][
         "application/json"
     ]["examples"]
-    assert {"gb_company_number", "us_sec_gleif_name", "eu_vies_vat", "ng_cac_rc"}.issubset(
-        examples.keys()
-    )
+    assert {
+        "gb_company_number",
+        "us_sec_gleif_name",
+        "eu_vies_vat",
+        "ng_cac_rc",
+        "sg_acra_uen",
+        "sg_acra_name",
+    }.issubset(examples.keys())
     coverage_enum = schema["components"]["schemas"]["CoverageLevel"]["enum"]
     assert set(coverage_enum) == {
         "full_registry",
         "public_filings_only",
         "vat_and_entity_check",
+        "open_data_basic",
         "registry_adapter_beta",
     }

@@ -16,7 +16,7 @@ Use this checklist before exposing **Regional Business Registry & Compliance Loo
 - [ ] **Outbound TLS & SSRF prevention**:
   - User-supplied URLs are never accepted (`LookupRequest` uses `extra="forbid"` and only accepts allowlisted 2-letter region codes from `ALLOWED_REGIONS`).
   - `httpx.AsyncClient` disables redirects (`follow_redirects=False`).
-  - Every outbound request validates `https://` scheme and hardcoded official registry hostnames (`api.company-information.service.gov.uk`, `data.sec.gov`, `www.sec.gov`, `api.gleif.org`, `ec.europa.eu`, `search.cac.gov.ng`, `icrp.cac.gov.ng`).
+  - Every outbound request validates `https://` scheme and hardcoded official registry hostnames (`api.company-information.service.gov.uk`, `data.sec.gov`, `www.sec.gov`, `api.gleif.org`, `ec.europa.eu`, `search.cac.gov.ng`, `icrp.cac.gov.ng`, `data.gov.sg`).
 
 ## 3. Container & Runtime Hardening
 - [ ] **Non-root container**: [Dockerfile](../Dockerfile) creates and switches to unprivileged `appuser`.
@@ -26,7 +26,7 @@ Use this checklist before exposing **Regional Business Registry & Compliance Loo
 
 ## 4. Secrets Hygiene, Redaction & Key Rotation
 - [ ] **No secrets in git or images**: `.env` is excluded via `.dockerignore`; only `.env.example` is committed.
-- [ ] **Log & error redaction active**: `SecretRedactingFilter` and `redact_secrets` / `redact_payload` scrub `RAPIDAPI_PROXY_SECRET`, `COMPANIES_HOUSE_API_KEY`, Basic/Bearer auth tokens, and `redis://` / `rediss://` passwords from all log lines and JSON error responses.
+- [ ] **Log & error redaction active**: `SecretRedactingFilter` and `redact_secrets` / `redact_payload` scrub `RAPIDAPI_PROXY_SECRET`, `COMPANIES_HOUSE_API_KEY`, `DATA_GOV_SG_API_KEY`, Basic/Bearer auth tokens, and `redis://` / `rediss://` passwords from all log lines and JSON error responses.
 - [ ] **Redis authentication & TLS**: Use password/ACL authentication and `rediss://` (TLS) for managed production Redis.
 - [ ] **Key rotation schedule (every 90 days or immediately on suspected exposure)**:
   1. Generate a new `RAPIDAPI_PROXY_SECRET` (`openssl rand -hex 32`) or UK `COMPANIES_HOUSE_API_KEY` in the provider console.

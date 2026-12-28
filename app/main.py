@@ -165,7 +165,7 @@ def create_app(
         version=app_settings.APP_VERSION,
         description=(
             "Unified RapidAPI-ready microservice for querying public regional business registries "
-            "(GB, US, EU, NG) and normalizing company registration and compliance signals into "
+            "(GB, US, EU, NG, SG) and normalizing company registration and compliance signals into "
             "strict JSON with honest coverage_level disclosures."
         ),
         lifespan=lifespan,

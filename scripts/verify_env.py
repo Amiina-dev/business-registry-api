@@ -91,6 +91,7 @@ def verify_environment(
             "SEC_USER_AGENT",
             "GLEIF_BASE_URL",
             "VIES_BASE_URL",
+            "DATA_GOV_SG_API_KEY",
             "LOG_LEVEL",
         )
         if key in env and env[key] != ""
@@ -122,6 +123,17 @@ def verify_environment(
         )
         if weak_ch:
             errors.append(f"COMPANIES_HOUSE_API_KEY is required for live GB lookups: {weak_ch}.")
+
+    # 4b. Optional DATA_GOV_SG_API_KEY check (only validate if explicitly set, so placeholder values don't break live SG calls)
+    if "SG" in settings.ALLOWED_REGIONS and settings.DATA_GOV_SG_API_KEY.strip():
+        weak_sg = _looks_weak_secret(
+            settings.DATA_GOV_SG_API_KEY,
+            min_length=_MIN_API_KEY_LENGTH,
+        )
+        if weak_sg:
+            errors.append(
+                f"DATA_GOV_SG_API_KEY is set to a weak/placeholder value ({weak_sg}); set a real key or leave blank."
+            )
 
     # 5. SEC_USER_AGENT contact domain check in production
     if "US" in settings.ALLOWED_REGIONS and is_prod:
@@ -182,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     active_env = env.get("ENV", "development")
-    regions = env.get("ALLOWED_REGIONS", "NG,GB,US,EU")
+    regions = env.get("ALLOWED_REGIONS", "NG,GB,US,EU,SG")
     redis_opt = _parse_bool(env.get("REDIS_OPTIONAL"), default=True)
     print(
         f"ENV VERIFICATION PASSED (ENV={active_env}, ALLOWED_REGIONS={regions}, "

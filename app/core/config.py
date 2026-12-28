@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     )
 
     APP_NAME: str = "Regional Business Registry & Compliance Lookup API"
-    APP_VERSION: str = "1.1.0"
+    APP_VERSION: str = "1.2.0"
     ENV: Literal["development", "staging", "production", "test"] = "development"
 
     RAPIDAPI_PROXY_SECRET: str = Field(
@@ -66,7 +66,7 @@ class Settings(BaseSettings):
         description="Maximum concurrent Playwright scrape operations guarded by asyncio.Semaphore.",
     )
     ALLOWED_REGIONS: Annotated[list[str], NoDecode] = Field(
-        default_factory=lambda: ["NG", "GB", "US", "EU"],
+        default_factory=lambda: ["NG", "GB", "US", "EU", "SG"],
         description="Allowlisted region codes permitted for registry lookups.",
     )
     MOCK_MODE: bool = Field(
@@ -90,6 +90,10 @@ class Settings(BaseSettings):
     VIES_BASE_URL: str = Field(
         default="https://ec.europa.eu/taxation_customs/vies/rest-api",
         description="Official European Commission VIES VAT validation REST base URL.",
+    )
+    DATA_GOV_SG_API_KEY: str = Field(
+        default="",
+        description="Optional data.gov.sg API key attached via x-api-key header for Singapore ACRA lookups.",
     )
 
     LOG_LEVEL: str = Field(default="INFO")
@@ -182,6 +186,7 @@ class Settings(BaseSettings):
         values: list[str] = [
             self.RAPIDAPI_PROXY_SECRET.strip(),
             self.COMPANIES_HOUSE_API_KEY.strip(),
+            self.DATA_GOV_SG_API_KEY.strip(),
         ]
         try:
             parsed_redis = urlparse(self.REDIS_URL)

@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Regional Business Registry & Compliance Lookup API",
-    "description": "Unified RapidAPI-ready microservice for querying public regional business registries (GB, US, EU, NG) and normalizing company registration and compliance signals into strict JSON with honest coverage_level disclosures.",
-    "version": "1.1.0"
+    "description": "Unified RapidAPI-ready microservice for querying public regional business registries (GB, US, EU, NG, SG) and normalizing company registration and compliance signals into strict JSON with honest coverage_level disclosures.",
+    "version": "1.2.0"
   },
   "paths": {
     "/healthz": {
@@ -106,7 +106,7 @@
           "Registry & Compliance Lookup"
         ],
         "summary": "Lookup company registration and compliance status",
-        "description": "Query an allowlisted regional business registry (GB, US, EU, NG) by company name, registration number, tax/VAT identifier, or LEI and return strictly normalized JSON with explicit coverage_level metadata.",
+        "description": "Query an allowlisted regional business registry (GB, US, EU, NG, SG) by company name, registration number, tax/VAT identifier, or LEI and return strictly normalized JSON with explicit coverage_level metadata.",
         "operationId": "lookup_company_v1_lookup_company_post",
         "requestBody": {
           "content": {
@@ -143,6 +143,21 @@
                     "region": "NG",
                     "registration_number": "RC-1334432"
                   }
+                },
+                "sg_acra_uen": {
+                  "summary": "SG \u2014 Singapore ACRA Open Data by UEN",
+                  "value": {
+                    "region": "SG",
+                    "registration_number": "201201936C"
+                  }
+                },
+                "sg_acra_name": {
+                  "summary": "SG \u2014 Singapore ACRA Open Data keyword search",
+                  "value": {
+                    "region": "SG",
+                    "company_name": "GRAB",
+                    "limit": 5
+                  }
                 }
               }
             }
@@ -177,7 +192,8 @@
                       "NG",
                       "GB",
                       "US",
-                      "EU"
+                      "EU",
+                      "SG"
                     ]
                   }
                 }
@@ -412,6 +428,18 @@
             "title": "Raw Status",
             "description": "Original un-normalized status label from the upstream registry."
           },
+          "issuance_agency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuance Agency",
+            "description": "Issuing registration agency description (e.g., ACRA for Singapore UEN records)."
+          },
           "source_registry": {
             "type": "string",
             "title": "Source Registry",
@@ -542,6 +570,7 @@
           "full_registry",
           "public_filings_only",
           "vat_and_entity_check",
+          "open_data_basic",
           "registry_adapter_beta"
         ],
         "title": "CoverageLevel",
@@ -603,7 +632,8 @@
               "NG",
               "GB",
               "US",
-              "EU"
+              "EU",
+              "SG"
             ]
           },
           "error": "UNSUPPORTED_REGION",
@@ -685,7 +715,8 @@
             "NG",
             "GB",
             "US",
-            "EU"
+            "EU",
+            "SG"
           ],
           "browser": "ready",
           "environment": "production",
@@ -701,12 +732,13 @@
             "maxLength": 10,
             "minLength": 2,
             "title": "Region",
-            "description": "Region code (e.g., GB, US, EU, NG). Must be enabled in ALLOWED_REGIONS.",
+            "description": "Region code (e.g., GB, US, EU, NG, SG). Must be enabled in ALLOWED_REGIONS.",
             "examples": [
               "GB",
               "US",
               "EU",
-              "NG"
+              "NG",
+              "SG"
             ]
           },
           "company_name": {
@@ -787,6 +819,17 @@
               false,
               true
             ]
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "description": "Maximum number of results to return for keyword searches (clamped to 1 for exact identifier lookups and <= 20 for searches).",
+            "default": 10,
+            "examples": [
+              10
+            ]
           }
         },
         "additionalProperties": false,
@@ -813,6 +856,10 @@
           {
             "region": "NG",
             "registration_number": "RC-1334432"
+          },
+          {
+            "region": "SG",
+            "registration_number": "201201936C"
           }
         ]
       },
@@ -821,12 +868,12 @@
           "source_region": {
             "type": "string",
             "title": "Source Region",
-            "description": "Region code queried (e.g., GB, US, EU, NG)."
+            "description": "Region code queried (e.g., GB, US, EU, NG, SG)."
           },
           "jurisdiction_code": {
             "type": "string",
             "title": "Jurisdiction Code",
-            "description": "Specific jurisdiction resolved for the lookup (e.g., GB, US-CA, DE, NG)."
+            "description": "Specific jurisdiction resolved for the lookup (e.g., GB, US-CA, DE, NG, SG)."
           },
           "coverage_level": {
             "$ref": "#/components/schemas/CoverageLevel",
@@ -1234,6 +1281,18 @@
                 "registration_number",
                 "tax_id",
                 "lei"
+              ]
+            },
+            {
+              "adapter_version": "1.0.0",
+              "code": "SG",
+              "coverage_level": "open_data_basic",
+              "mock_mode": false,
+              "name": "Singapore",
+              "registry_name": "ACRA Open Data (data.gov.sg)",
+              "supported_lookup_types": [
+                "company_name",
+                "registration_number"
               ]
             }
           ]

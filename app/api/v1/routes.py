@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Body, Depends, Request
 
 from app.adapters.registry import AdapterRegistry
+from app.adapters.sg_acra import SingaporeACRAAdapter
 from app.core.config import Settings
 from app.core.rate_limit import enforce_rate_limit
 from app.core.security import verify_rapidapi_proxy_secret
@@ -46,6 +47,21 @@ LOOKUP_REQUEST_EXAMPLES = {
             "registration_number": "RC-1334432",
         },
     },
+    "sg_acra_uen": {
+        "summary": "SG — Singapore ACRA Open Data by UEN",
+        "value": {
+            "region": "SG",
+            "registration_number": "201201936C",
+        },
+    },
+    "sg_acra_name": {
+        "summary": "SG — Singapore ACRA Open Data keyword search",
+        "value": {
+            "region": "SG",
+            "company_name": "GRAB",
+            "limit": 5,
+        },
+    },
 }
 
 COMMON_ERROR_RESPONSES = {
@@ -60,7 +76,7 @@ COMMON_ERROR_RESPONSES = {
                     "request_id": "req_1a2b3c4d5e6f",
                     "details": {
                         "requested_region": "XX",
-                        "allowed_regions": ["NG", "GB", "US", "EU"],
+                        "allowed_regions": ["NG", "GB", "US", "EU", "SG"],
                     },
                 }
             }
@@ -202,7 +218,7 @@ async def list_regions(request: Request) -> RegionsResponse:
     responses=COMMON_ERROR_RESPONSES,
     summary="Lookup company registration and compliance status",
     description=(
-        "Query an allowlisted regional business registry (GB, US, EU, NG) by company name, "
+        "Query an allowlisted regional business registry (GB, US, EU, NG, SG) by company name, "
         "registration number, tax/VAT identifier, or LEI and return strictly normalized JSON "
         "with explicit coverage_level metadata."
     ),
@@ -231,13 +247,37 @@ async def lookup_company(
         query=sanitized_query,
         adapter_version=adapter.adapter_version,
         include_officers=payload.include_officers,
+        limit=payload.limit,
     )
 
     cached_response = await cache.get_lookup(cache_key)
     if cached_response is not None:
         return cached_response
 
-    if query_type == "registration_number":
+    if isinstance(adapter, SingaporeACRAAdapter):
+        if query_type == "registration_number":
+            adapter_result = await adapter.lookup_by_reg_number(
+                sanitized_query,
+                include_officers=payload.include_officers,
+                limit=payload.limit,
+            )
+        elif query_type == "company_name":
+            adapter_result = await adapter.search_by_name(
+                sanitized_query,
+                include_officers=payload.include_officers,
+                limit=payload.limit,
+            )
+        elif query_type == "tax_id":
+            adapter_result = await adapter.lookup_by_tax_id(
+                sanitized_query,
+                include_officers=payload.include_officers,
+            )
+        else:
+            adapter_result = await adapter.lookup_by_lei(
+                sanitized_query,
+                include_officers=payload.include_officers,
+            )
+    elif query_type == "registration_number":
         adapter_result = await adapter.lookup_by_reg_number(
             sanitized_query,
             include_officers=payload.include_officers,
@@ -280,5 +320,6 @@ async def lookup_company(
         results=adapter_result.records,
     )
 
-    await cache.set_lookup(cache_key, response, ttl_seconds=settings.CACHE_TTL_SECONDS)
+    effective_ttl = adapter.cache_ttl_seconds or settings.CACHE_TTL_SECONDS
+    await cache.set_lookup(cache_key, response, ttl_seconds=effective_ttl)
     return response

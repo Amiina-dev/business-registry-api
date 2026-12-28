@@ -1,0 +1,46 @@
+[
+  {
+    "uen": "201201936C",
+    "entity_name": "GRABTAXI HOLDINGS PTE. LTD.",
+    "entity_type": "LP",
+    "entity_type_description": "Local Company",
+    "entity_status_description": "Live Company",
+    "registration_incorporation_date": "2012-01-25",
+    "issuance_agency_desc": "ACRA",
+    "reg_street_name": "ONE-NORTH CRESCENT",
+    "reg_postal_code": "138539"
+  },
+  {
+    "uen": "201627808K",
+    "entity_name": "GRAB HOLDINGS PTE. LTD.",
+    "entity_type": "LP",
+    "entity_type_description": "Local Company",
+    "entity_status_description": "Live Company",
+    "registration_incorporation_date": "2016-10-12",
+    "issuance_agency_desc": "ACRA",
+    "reg_street_name": "MEDIA CIRCLE",
+    "reg_postal_code": "138562"
+  },
+  {
+    "uen": "196800306E",
+    "entity_name": "DBS BANK LTD.",
+    "entity_type": "LP",
+    "entity_type_description": "Local Company",
+    "entity_status_description": "Live Company",
+    "registration_incorporation_date": "1968-07-16",
+    "issuance_agency_desc": "ACRA",
+    "reg_street_name": "MARINA BOULEVARD",
+    "reg_postal_code": "018982"
+  },
+  {
+    "uen": "T19LL1234A",
+    "entity_name": "MERLION LEGACY ADVISORY LLP",
+    "entity_type": "LL",
+    "entity_type_description": "Limited Liability Partnership",
+    "entity_status_description": "Struck Off",
+    "registration_incorporation_date": "2019-04-02",
+    "issuance_agency_desc": "ACRA",
+    "reg_street_name": "SHENTON WAY",
+    "reg_postal_code": "068809"
+  }
+]

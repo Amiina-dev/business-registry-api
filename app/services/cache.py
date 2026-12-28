@@ -53,13 +53,15 @@ class CacheService:
         query: str,
         adapter_version: str = "1.0.0",
         include_officers: bool = False,
+        limit: int | None = None,
     ) -> str:
         """Produce a deterministic cache key incorporating region, query_type, normalized query, and adapter_version."""
         norm_region = sanitize_text(region, max_length=10).upper()
         norm_query = sanitize_text(query, max_length=200).lower()
         norm_version = sanitize_text(adapter_version, max_length=32) or "1.0.0"
         officers_flag = "1" if include_officers else "0"
-        raw_key = f"{norm_region}|{query_type}|{norm_query}|{norm_version}|officers={officers_flag}"
+        limit_suffix = f"|limit={limit}" if limit is not None and limit != 10 else ""
+        raw_key = f"{norm_region}|{query_type}|{norm_query}|{norm_version}|officers={officers_flag}{limit_suffix}"
         digest = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
         return f"{self._key_prefix}:{norm_region}:{norm_version}:{query_type}:{digest}"
 

@@ -113,6 +113,7 @@ class RegistryAdapter(ABC):
     registry_name: str = ""
     adapter_version: str = "1.0.0"
     coverage_level: CoverageLevel = CoverageLevel.REGISTRY_ADAPTER_BETA
+    cache_ttl_seconds: int | None = None
     base_url: str = ""
     allowed_hosts: tuple[str, ...] = ()
     supported_lookup_types: tuple[LookupQueryType, ...] = (

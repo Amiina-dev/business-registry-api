@@ -9,6 +9,7 @@ from app.adapters.base import RegistryAdapter, UnsupportedRegionError
 from app.adapters.eu_vies_gleif import EUViesGleifAdapter
 from app.adapters.gb_companies_house import UKCompaniesHouseAdapter
 from app.adapters.ng_cac import NigeriaCACAdapter
+from app.adapters.sg_acra import SingaporeACRAAdapter
 from app.adapters.us_sec_gleif import USSecGleifAdapter
 from app.core.config import Settings
 from app.models.schemas import RegionInfo
@@ -76,6 +77,11 @@ class AdapterRegistry:
                 vies_base_url=settings.VIES_BASE_URL,
                 gleif_base_url=settings.GLEIF_BASE_URL,
             )
+        if issubclass(adapter_cls, SingaporeACRAAdapter):
+            return adapter_cls(
+                **common_kwargs,
+                api_key=settings.DATA_GOV_SG_API_KEY,
+            )
         return adapter_cls(**common_kwargs)
 
     def list_enabled_regions(self, *, settings: Settings) -> list[RegionInfo]:
@@ -105,4 +111,5 @@ def build_default_registry() -> AdapterRegistry:
     registry.register(UKCompaniesHouseAdapter)  # GB
     registry.register(USSecGleifAdapter)        # US
     registry.register(EUViesGleifAdapter)       # EU
+    registry.register(SingaporeACRAAdapter)     # SG
     return registry

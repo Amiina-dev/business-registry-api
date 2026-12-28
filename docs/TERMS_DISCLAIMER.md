@@ -17,6 +17,7 @@ Every `LookupResponse` carries an explicit `disclaimer`, `coverage_level`, `warn
 | **`US`** | `public_filings_only` | SEC EDGAR & GLEIF | Covers federal SEC-reporting public issuers and entities with an ISO 17442 LEI only. **Private state-level LLCs and corporations without SEC filings or an LEI are not covered.** |
 | **`EU`** | `vat_and_entity_check` | European Commission VIES & GLEIF | Validates EU cross-border VAT registration numbers via VIES and enriches entity metadata via GLEIF. Certain member states (e.g., `DE`, `ES`) mask company names/addresses in VIES responses due to national privacy rules. |
 | **`NG`** | `registry_adapter_beta` | Corporate Affairs Commission (CAC Nigeria) | Public search normalization for Nigerian registered companies and business names; availability and field completeness depend on the public CAC portal. |
+| **`SG`** | `open_data_basic` | ACRA Open Data (`data.gov.sg`) | Basic Singapore UEN entity registration metadata from ACRA's public Open Data dataset (updated monthly); excludes officers, shareholders, and paid-up capital. |
 
 ## 3. Non-Reliance & Caller Responsibilities
 By calling this API, you agree that:
